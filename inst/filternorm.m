@@ -45,10 +45,10 @@ function L = filternorm (b, a, pnorm, tol)
 
   if nargin == 2 || pnorm == 2
     # Parseval's theorem states that the L2-norm of a filter with frequency
-    # response H(e^{j\omega}) is the square-root of the sum of the squares
-    # of its filter impulse response (the energy of the impulse response).
+    # response H(e^{j\omega}) is the square-root of the sum of the squared
+    # magnitudes of its impulse response (the energy of the impulse response).
     [h, _] = impz (b,a);
-    L = sqrt (sum (h.^2)); % L = normp (h, pnorm);
+    L = norm (h, 2);
   elseif pnorm == Inf
     # the norm in L-infinity is simply the maximum of the frequency response:
     # ||H||_{\infty} = \max_{0 \leq \omega \leq \pi} { |H(e^{j\omega})|}
@@ -85,6 +85,19 @@ endfunction
 %! [b, a] = butter (5, .5);
 %! L = filternorm (b, a);
 %! assert (L, sqrt(2)/2, 1e-8)
+
+%!assert (filternorm ([1 1i], 1), sqrt (2), 1e-12)
+%!assert (filternorm (1, [1 -0.5i]), sqrt (4/3), 1e-8)
+
+%!test
+%! ## Complex IIR impulse responses have real, nonnegative energy.
+%! b = [1 1i];
+%! a = [1 -0.2];
+%! L = filternorm (b, a);
+%! assert (isreal (L));
+%! ## Allow for truncation of the automatically sized impulse response.
+%! assert (L, sqrt (25/12), 1e-7);
+%! assert (filternorm (b, a, 2), L);
 
 %!test
 %! [b, a] = butter (5, .5);
