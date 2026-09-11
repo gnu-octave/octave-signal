@@ -94,7 +94,7 @@ function c = xcorr2 (a, b, biasflag = "none")
     case {"coeff"}
       a = double (a);
       b = double (b);
-      a = conv2 (a.^2, ones (size (b)));
+      a = conv2 (abs (a).^2, ones (size (b)));
       b = sumsq (b(:));
       c(:,:) = c(:,:) ./ sqrt (a(:,:) * b);
 
@@ -103,6 +103,25 @@ function c = xcorr2 (a, b, biasflag = "none")
   endswitch
 
 endfunction
+
+%!assert (xcorr2 (1i, "coeff"), 1)
+
+%!test
+%! ## Normalized complex autocorrelation has unit value at zero lag.
+%! a = [1 1i; -1 -1i];
+%! c = xcorr2 (a, "coeff");
+%! assert (c(2, 2), 1, 10*eps);
+%! assert (all (isfinite (c(:))));
+%! assert (all (abs (c(:)) <= 1 + 10*eps));
+
+%!test
+%! ## Scaling by a unit phase changes only the correlation phase.
+%! a = [1 2; 3 4];
+%! b = [1 3; 2 1];
+%! c = xcorr2 (a, b, "coeff");
+%! assert (xcorr2 (1i*a, b, "coeff"), 1i*c, 10*eps);
+%! assert (xcorr2 (a, 1i*b, "coeff"), -1i*c, 10*eps);
+%! assert (xcorr2 (1i*a, 1i*b, "coeff"), c, 10*eps);
 
 %!test  # basic usage
 %! a = magic (5);
