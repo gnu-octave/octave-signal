@@ -38,7 +38,7 @@ function [rmsx w]= movingrms (x,width, risetime, Fs=1)
     w     = sigmoid_train ((1:N)', idx, risetime*Fs);
   endif
   fw    = fft (w.^2);
-  fx    = fft (x.^2);
+  fx    = fft (abs (x).^2);
   rmsx  = real(ifft (fx.*fw)/(N-1));
 
   rmsx (rmsx < eps*max(rmsx(:))) = 0;
@@ -47,6 +47,20 @@ function [rmsx w]= movingrms (x,width, risetime, Fs=1)
   ##w     = circshift (w, -idx(1));
 
 endfunction
+
+%!test
+%! ## Unit magnitudes have the same energy regardless of phase.
+%! x = [1; 1i; -1; -1i];
+%! assert (movingrms (x, 4, 1), sqrt (4/3) * ones (4, 1), 10*eps);
+
+%!test
+%! ## Check phase invariance and amplitude scaling with a sigmoid window.
+%! x = (1:8)';
+%! [r, w] = movingrms (x, 3, 0.5);
+%! [rc, wc] = movingrms ([x, 1i*x, (3+4i)*x], 3, 0.5);
+%! assert (isreal (rc));
+%! assert (rc, r * [1 1 5], 100*eps);
+%! assert (wc, w);
 
 %!demo
 %! N = 128;
