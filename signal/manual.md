@@ -3,7 +3,7 @@ layout: "default"
 permalink: "/manual/"
 title: "Signal Toolkit - Manual"
 pkg_name: "signal"
-version: "1.4.8"
+version: "1.4.9"
 description: "Signal processing tools, including filtering, windowing and display functions."
 navigation:
 - id: "overview"
@@ -80,7 +80,7 @@ octave-forge using the following command within <abbr class="acronym">GNU</abbr>
 using the follwoing command in <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install signal-1.4.8.tar.gz
+<pre class="example-preformatted">pkg install signal-1.4.9.tar.gz
 </pre></div>
 </div>
 <div class="section-level-extent" id="Loading">
@@ -1835,8 +1835,11 @@ section 1, etc.  The b0 entry must be nonzero for each section.
 </p>
 <div class="example">
 <pre class="example-preformatted"> [b, a] = eqtflength ([1 2], [1 0.5 0.25])
-      b = [1 2 0]
-      a = [1 0.5 0.25]
+&rArr;
+      b =
+          1 2 0
+      a =
+          1.0000 0.5000 0.2500
 </pre></div>
 <p><strong class="strong">See also:</strong> tf2ss, tf2zp.
 </p></dd></dl>
@@ -2828,296 +2831,8 @@ section 1, etc.  The b0 entry must be nonzero for each section.
 <p><strong class="strong">See also:</strong> buttord, cheb1ord, cheb2ord, ellip.
 </p></dd></dl>
 </div>
-<div class="subsection-level-extent" id="firpm">
-<h4 class="subsection">3.7.17 firpm</h4>
-<a class="index-entry-id" id="index-firpm"></a>
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-firpm-1"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, <var class="var">a</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-2"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, @<var class="var">respFn</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-3"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, {@<var class="var">respFn</var>, &hellip;})</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-4"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;, <var class="var">w</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-5"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;, <var class="var">class</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-6"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;, {<var class="var">accuracy, &hellip;}</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-7"><span class="category-def">Loadable Function: </span><span><code class="def-type">[<var class="var">b</var>, <var class="var">minimax</var>] =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-8"><span class="category-def">Loadable Function: </span><span><code class="def-type">[<var class="var">b</var>, <var class="var">minimax</var>, <var class="var">res</var>] =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;)</code></span></dt>
-<dd><a class="index-entry-id" id="index-signal-processing"></a>
-<p>Designs a linear-phase FIR filter according to given specifications and the
-&lsquo;minimax&rsquo; criterion.  The method (per McClellan et al.<a class="footnote" id="DOCF1" href="#FOOT1"><sup>1</sup></a>) uses successive approximation to minimize
-the maximum weighted error between the desired and actual frequency response of
-the filter.  Such filters are variably described as being &lsquo;minimax&rsquo;,
-&lsquo;equiripple&rsquo;, or &lsquo;optimal (in the Chebyshev sense)&rsquo;.
-</p>
-<h3 class="heading" id="Arguments">Arguments</h3>
-<dl class="table">
-<dt><var class="var">&hellip;</var></dt>
-<dd><p>Where shown as the first argument to <code class="code">firpm</code>, indicates that any
-previously-indicated list of arguments may substitute for the ellipsis.
-</p>
-</dd>
-<dt><var class="var">n</var></dt>
-<dd><p>A positive integer giving the filter order.
-</p>
-</dd>
-<dt><var class="var">f</var></dt>
-<dd><p>A vector of real-numbers, increasing in the range [0,1], giving the frequencies
-of the left and right edges of each band for which a specific amplitude
-response is desired: [l1 r1 l2 r2 &hellip;].  1 represents the
-Nyquist-frequency.  Transition-bands are defined implicitly as the regions
-between or outside the given bands.
-</p>
-</dd>
-<dt><var class="var">a</var></dt>
-<dd><p>A vector of real-numbers giving the desired amplitude response.  An amplitude
-value is given either for each band edge: [a(l1) a(r1) a(l2) a(r2) &hellip;], or
-for each band: [a1 a2 &hellip;].  In the former case, in-band amplitude is
-determined by linear interpolation between the given band-edge values.  1
-represents unity-gain, 0 represents infinite attenuation, and &minus;1
-represents a phase change of pi radians.
-</p>
-<p>Note that amplitude response is necessarily zero at <var class="var">f</var>=0 for type III and
-IV filters, and at <var class="var">f</var>=1 for type II and III filters.
-</p>
-</dd>
-<dt><var class="var">@respFn</var></dt>
-<dd><p>A handle to a &lsquo;response function&rsquo; that supplies the desired amplitude response
-and error-weighting.  This, unlike <var class="var">a</var> above, allows the response to be
-arbitrary (subject to the note above).  <code class="code">firpm</code> invokes the response
-function according to the following syntax:
-</p>
-<div class="example">
-<pre class="example-preformatted"><var class="var">ag</var> = <code class="code">respFn</code> (<var class="var">n</var>,<var class="var">f</var>,<var class="var">g</var>,<var class="var">w</var>, ...)
-[<var class="var">ag</var> <var class="var">wg</var>] = <code class="code">respFn</code> (<var class="var">n</var>,<var class="var">f</var>,<var class="var">g</var>,<var class="var">w</var>, ...)
-<var class="var">symmetry</var> = <code class="code">respFn</code> (&quot;defaults&quot;, {<var class="var">n</var>,<var class="var">f</var>,<var class="var">g</var>,<var class="var">w</var>, ...})
-</pre></div>
-<p>where:
-</p><ul class="itemize mark-bullet">
-<li><var class="var">n</var> and <var class="var">f</var> are as given to <code class="code">firpm</code>.
-</li><li><var class="var">w</var> is as given to <code class="code">firpm</code>, or ones if not given.
-</li><li><var class="var">ag</var> and <var class="var">wg</var> are the desired amplitude and weighting functions
-evaluated at each frequency in vector <var class="var">g</var> (which are frequencies within the
-non-transition bands of <var class="var">f</var>).  Returning <var class="var">ag</var> alone gives uniform
-weighting.
-</li><li><var class="var">symmetry</var> is either <code class="code">&quot;even&quot;</code> or <code class="code">&quot;odd&quot;</code>; this provides an
-alternative to using the <var class="var">class</var> values <code class="code">&quot;symmetric&quot;</code>
-and <code class="code">&quot;antisymmetric&quot;</code>.
-</li><li>Per the ellipses shown here and above, when @<var class="var">respFn</var> is given contained
-in a cell-array, any additionally contained values are appended to the
-<var class="var">respFn</var> invocation argument-list.
-</li></ul>
-</dd>
-<dt><var class="var">w</var></dt>
-<dd><p>When used in conjunction with <var class="var">a</var>, <var class="var">w</var> is a vector of positive
-real-numbers giving error-weightings to be applied at each given band-edge
-[w(l1) w(r1) w(l2) w(r2) &hellip;], or for each band [w1 w2 &hellip;].  In the
-former case, in-band weighting is determined by linear interpolation between
-the given band-edge values.  A higher relative error weighting yields a lower
-relative error.
-</p>
-<p>When used in conjunction with @<var class="var">respFn</var>, <var class="var">w</var> is a vector (constrained
-as above) that is passed through to <var class="var">respFn</var>.
-</p>
-</dd>
-<dt><var class="var">class</var></dt>
-<dd><p>A string, which may be abbreviated, giving the filter-class:
-</p><ul class="itemize mark-bullet">
-<li><code class="code">&quot;symmetric&quot;</code> (the default) for type I or II filters,
-</li><li><code class="code">&quot;antisymmetric&quot;</code> (or <code class="code">&quot;hilbert&quot;</code>) for standard type III or IV
-filters,
-</li><li><code class="code">&quot;differentiator&quot;</code> for type III or IV filters with inverted phase and
-with error-weighting (further to <var class="var">w</var>) of 2/f applied in the pass-band(s).
-</li></ul>
-</dd>
-<dt><var class="var">accuracy, &hellip;</var></dt>
-<dd><p>Up to three properties contained within a cell-array: <var class="var">accuracy</var>,
-<var class="var">persistence</var>, <var class="var">robustness</var>, that respectively control how close the
-computed filter will be to the ideal minimax solution, the number of
-computation iterations over which the required accuracy will be sought, and the
-precision of certain internal processing.  Each can each be set to a small
-positive number (typically &le;3), to increase the relevant item; this may
-increase computation time, but the need to do so should be rare.  A value of 0
-can be used to leave an item unchanged.
-</p>
-<p>Alternatively, setting <var class="var">accuracy</var> &ge;16 emulates <small class="sc">MATLAB</small>&rsquo;s
-<var class="var">lgrid</var> argument.
-</p>
-</dd>
-</dl>
-<h3 class="heading" id="Results">Results</h3>
-<p>If a problem occurs during the computation, a diagnostic message will normally
-be displayed.  If this happens, adjusting <var class="var">accuracy</var>, <var class="var">persistence</var>, or
-<var class="var">robustness</var> may provide the solution.  Some filters however, may not be
-realizable due to machine-precision limitations.  If a filter can be computed,
-returned values are as follows:
-</p>
-<dl class="table">
-<dt><var class="var">b</var></dt>
-<dd><p>A length <var class="var">N</var>+1 row-vector containing the computed filter coefficients.
-</p>
-</dd>
-<dt><var class="var">minimax</var></dt>
-<dd><p>The absolute value of the minimized, maximum weighted error, or this number
-negated if the required accuracy could not be achieved.
-</p>
-</dd>
-<dt><var class="var">res</var></dt>
-<dd><p>A structure of data relating to the filter computation and a partial
-response-analysis of the resultant filter; fields are vectors:
-</p><blockquote class="quotation">
-<table class="multitable">
-<tbody><tr><td width="12%"><code class="code">fgrid</code></td><td width="60%">Analysis frequencies per <var class="var">f</var>.</td></tr>
-<tr><td width="12%"><code class="code">des</code></td><td width="60%">Desired amplitude response.</td></tr>
-<tr><td width="12%"><code class="code">wt</code></td><td width="60%">Error weighting.</td></tr>
-<tr><td width="12%"><code class="code">H</code></td><td width="60%">Complex frequency response.</td></tr>
-<tr><td width="12%"><code class="code">error</code></td><td width="60%">Desired minus actual amplitude response.</td></tr>
-<tr><td width="12%"><code class="code">iextr</code></td><td width="60%">Indices of local peaks in <code class="code">error</code>.</td></tr>
-<tr><td width="12%"><code class="code">fextr</code></td><td width="60%">Frequencies of local peaks in <code class="code">error</code>.</td></tr>
-</tbody>
-</table>
-</blockquote>
-</dd>
-</dl>
-<p>Using <var class="var">res</var> is not recommended because it can be slow to compute and, since
-the analysis excludes transition-bands, any &lsquo;anomalies&rsquo;<a class="footnote" id="DOCF2" href="#FOOT2"><sup>2</sup></a> therein are not easy to
-discern.  In general, <code class="code">freqz</code> suffices to check that the response of the
-computed filter is satisfactory.
-</p>
-<h3 class="heading" id="Examples">Examples</h3>
-<div class="example">
-<div class="group"><pre class="example-preformatted"># Low-pass with frequencies in Hz:
-Fs = 96000; Fn = Fs/2; # Sampling &amp; Nyquist frequencies.
-b = firpm (50, [0 20000 28000 48000] / Fn, [1 0]);
-</pre></div></div>
-<div class="example">
-<div class="group"><pre class="example-preformatted"># Type IV high-pass:
-b = firpm (31, [0 0.5 0.7 1], [0 1], &quot;antisym&quot;);
-</pre></div></div>
-<div class="example">
-<div class="group"><pre class="example-preformatted"># Inverse-sinc (arbitrary response):
-b = firpm (20, [0 0.5 0.9 1], @(n,f,g,w) ...
-deal ((g&lt;=f(2))./sinc (g), (g&gt;=f(3))*9+1));
-</pre></div></div>
-<div class="example">
-<div class="group"><pre class="example-preformatted"># Band-pass with filter-response check:
-freqz (firpm (40, [0 3 4 6 8 10]/10, [0 1 0]))
-</pre></div></div>
-<p>Further examples can be found in the <code class="code">firpm</code> and <code class="code">firpmord</code>
-demonstration scripts.
-</p>
-<h3 class="heading" id="Compatibility">Compatibility</h3>
-<p>Given invalid filter specifications, Octave emits an error and does not produce
-a filter; <small class="sc">MATLAB</small> in such circumstances may still produce filter
-coefficients.
-</p>
-<p>Unlike with <small class="sc">MATLAB</small>, with Octave <var class="var">minimax</var> can be negative; for
-compatibility, take the absolute value.
-</p>
-<p><strong class="strong">See also:</strong> firpmord.
-</p>
-</dd></dl>
-</div>
-<div class="subsection-level-extent" id="firpmord">
-<h4 class="subsection">3.7.18 firpmord</h4>
-<a class="index-entry-id" id="index-firpmord"></a>
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-firpmord-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">n</var>, <var class="var">Fout</var>, <var class="var">a</var>, <var class="var">w</var>] =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpmord-2"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">n</var>, <var class="var">Fout</var>, <var class="var">a</var>, <var class="var">w</var>] =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>, <var class="var">fs</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpmord-3"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">c</var> =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>, &quot;cell&quot;)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpmord-4"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">c</var> =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>, <var class="var">fs</var>, &quot;cell&quot;)</code></span></dt>
-<dd><a class="index-entry-id" id="index-signal-processing-1"></a>
-<p>Estimate the filter-order needed for <code class="code">firpm</code> to design a type-I or
- type-II linear-phase FIR filter according to the given specifications.
-</p>
-<h3 class="heading" id="Arguments-1">Arguments</h3>
-<dl class="table">
-<dt><var class="var">f</var></dt>
-<dd><p>A vector of real-numbers, increasing in the range (0, <var class="var">fs</var>/2), giving the
- frequencies of the left and right edges of each band for which a specific
- amplitude response is desired (omitting 0 and <var class="var">fs</var>/2, which are implied):
- [r1 l2 r2 &hellip;].  Transition-bands are defined implicitly as the regions
- between the given bands.
-</p>
-</dd>
-<dt><var class="var">a</var></dt>
-<dd><p>A vector of real-numbers giving the ideal amplitude response.  An amplitude
- value is given for each band specified by <var class="var">f</var>: [a1 a2 &hellip;].  1
- represents unity-gain, 0 represents infinite attenuation, and &minus;1
- represents a phase change of pi radians.
-</p>
-</dd>
-<dt><var class="var">d</var></dt>
-<dd><p>A vector of positive real-numbers giving the maximum allowable linear
- deviation from the amplitudes given in <var class="var">a</var>, thus constraining the actual
- amplitude response (where defined by <var class="var">f</var>) to be within <var class="var">a</var> +/&minus;
-<var class="var">d</var>.  Note that, though related, <var class="var">d</var> does not equate to
-<code class="code">firpm</code>&rsquo;s <var class="var">w</var> argument.
-</p>
-</dd>
-<dt><var class="var">fs</var></dt>
-<dd>
-<p>The sampling-frequency, which defaults to 2.
-</p>
-</dd>
-</dl>
-<h3 class="heading" id="Usage">Usage</h3>
-<p>The function returns the estimated filter-order, together with the other
- design specification values, in one of two forms suitable for use with
-<code class="code">firpm</code>.  By default, multiple return values are used; alternatively, by
- giving <code class="code">&quot;cell&quot;</code> (or <code class="code">&quot;c&quot;</code>) as the last argument to <code class="code">firpmord</code>,
- the returned values are contained within a cell-array that can, if desired,
- be passed directly to <code class="code">firpm</code>.
-</p>
-<p>The following examples illustrate the use of both mechanisms, as well as
- aspects of <code class="code">firpmord</code> usage in general:
-</p>
-<div class="example">
-<div class="group"><pre class="example-preformatted"> # Low-pass; frequencies in kHz:
- [n f a w] = firpmord ([2.5 3], [1 0], [0.01 db2mag(-60)], 8);
- b = firpm (n, f, a, w);
-</pre></div></div>
-<div class="example">
-<div class="group"><pre class="example-preformatted"> # Band-pass:
- c = firpmord ([3 4 8 9], [0 1 0], [1e-3 1e-2 1e-3], 20, &quot;cell&quot;);
- b = firpm (c{:});
-</pre></div></div>
-<div class="example">
-<div class="group"><pre class="example-preformatted"> # High-pass:
- b = firpm (firpmord ([6.4 8]/16, [0 1], [1e-4 0.01], &quot;c&quot;){:});
-</pre></div></div>
-<p>In cases where elements of <var class="var">d</var> follow a repeating pattern (e.g. all the
- elements are equal, or elements corresponding to pass-bands are equal and
- elements corresponding to stop-bands are equal), only as many elements as are
- needed to establish the pattern need be given.
-</p>
-<p>For example, the following <code class="code">firpmord</code> invocation pairs are equivalent:
-</p>
-<div class="example">
-<div class="group"><pre class="example-preformatted"> # Low-pass:
- firpmord ([0.4 0.5], [0 1], [db2mag(-72) db2mag(-72)]);
- firpmord ([0.4 0.5], [0 1], [db2mag(-72)]);
-</pre></div></div>
-<div class="example">
-<div class="group"><pre class="example-preformatted"> # Multi-band-pass:
- ds = db2mag(-80); dp = 0.01;
- firpmord ([1 2 3 4 5 6 7 8]/10, [0 1 0 1 0], [ds dp ds dp ds]);
- firpmord ([1 2 3 4 5 6 7 8]/10, [0 1 0 1 0], [ds dp]);
-</pre></div></div>
-<h3 class="heading" id="Notes">Notes</h3>
-<p>The estimation algorithm used is per Ichige et al.<a class="footnote" id="DOCF3" href="#FOOT3"><sup>3</sup></a> Accuracy tends to decrease as
- the number of bands increases.  Even with two bands (i.e. high-pass or
- low-pass), the algorithm may under- or over-estimate.  See the
-<code class="code">firpmord</code> demonstrations for some examples.
-</p>
-<p>In order to precisely determine the minimum order needed for a particular
- design, <code class="code">firpmord</code> could be used to seed an algorithm iterating
- invocations of <code class="code">firpm</code> (as exemplified in demonstration number five).
-</p>
-<h3 class="heading" id="Related-documentation">Related documentation</h3>
-<p><strong class="strong">See also:</strong> firpm, kaiserord.
-</p>
-</dd></dl>
-</div>
 <div class="subsection-level-extent" id="impinvar">
-<h4 class="subsection">3.7.19 impinvar</h4>
+<h4 class="subsection">3.7.17 impinvar</h4>
 <a class="index-entry-id" id="index-impinvar"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-impinvar-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">b_out</var>, <var class="var">a_out</var>] =</code> <strong class="def-name">impinvar</strong> <code class="def-code-arguments">(<var class="var">b</var>, <var class="var">a</var>, <var class="var">fs</var>, <var class="var">tol</var>)</code></span></dt>
@@ -3144,7 +2859,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="invimpinvar">
-<h4 class="subsection">3.7.20 invimpinvar</h4>
+<h4 class="subsection">3.7.18 invimpinvar</h4>
 <a class="index-entry-id" id="index-invimpinvar"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-invimpinvar-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">b_out</var>, <var class="var">a_out</var>] =</code> <strong class="def-name">invimpinvar</strong> <code class="def-code-arguments">(<var class="var">b</var>, <var class="var">a</var>, <var class="var">fs</var>, <var class="var">tol</var>)</code></span></dt>
@@ -3170,7 +2885,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="lp2bp">
-<h4 class="subsection">3.7.21 lp2bp</h4>
+<h4 class="subsection">3.7.19 lp2bp</h4>
 <a class="index-entry-id" id="index-lp2bp"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-lp2bp-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">bt</var>, <var class="var">at</var>] =</code> <strong class="def-name">lp2bp</strong> <code class="def-code-arguments">(<var class="var">b</var>, <var class="var">a</var>, <var class="var">Wo</var>, <var class="var">Bw</var>)</code></span></dt>
@@ -3204,7 +2919,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="lp2bs">
-<h4 class="subsection">3.7.22 lp2bs</h4>
+<h4 class="subsection">3.7.20 lp2bs</h4>
 <a class="index-entry-id" id="index-lp2bs"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-lp2bs-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">bt</var>, <var class="var">at</var>] =</code> <strong class="def-name">lp2bs</strong> <code class="def-code-arguments">(<var class="var">b</var>, <var class="var">a</var>, <var class="var">Wo</var>, <var class="var">Bw</var>)</code></span></dt>
@@ -3238,7 +2953,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="lp2hp">
-<h4 class="subsection">3.7.23 lp2hp</h4>
+<h4 class="subsection">3.7.21 lp2hp</h4>
 <a class="index-entry-id" id="index-lp2hp"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-lp2hp-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">bt</var>, <var class="var">at</var>] =</code> <strong class="def-name">lp2hp</strong> <code class="def-code-arguments">(<var class="var">b</var>, <var class="var">a</var>, <var class="var">Wo</var>)</code></span></dt>
@@ -3271,7 +2986,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="lp2lp">
-<h4 class="subsection">3.7.24 lp2lp</h4>
+<h4 class="subsection">3.7.22 lp2lp</h4>
 <a class="index-entry-id" id="index-lp2lp"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-lp2lp-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">bt</var>, <var class="var">at</var>] =</code> <strong class="def-name">lp2lp</strong> <code class="def-code-arguments">(<var class="var">b</var>, <var class="var">a</var>, <var class="var">Wo</var>)</code></span></dt>
@@ -3303,7 +3018,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="ncauer">
-<h4 class="subsection">3.7.25 ncauer</h4>
+<h4 class="subsection">3.7.23 ncauer</h4>
 <a class="index-entry-id" id="index-ncauer"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-cauer_0028Rp_002c"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">z</var>, <var class="var">p</var>, <var class="var">g</var>] =</code> <strong class="def-name">cauer(<var class="var">Rp</var>,</strong> <code class="def-code-arguments"><var class="var">Rs</var>, <var class="var">n</var>)</code></span></dt>
@@ -3339,7 +3054,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="pei_005ftseng_005fnotch">
-<h4 class="subsection">3.7.26 pei_tseng_notch</h4>
+<h4 class="subsection">3.7.24 pei_tseng_notch</h4>
 <a class="index-entry-id" id="index-pei_005ftseng_005fnotch"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-pei_005ftseng_005fnotch-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">b</var>, <var class="var">a</var>] =</code> <strong class="def-name">pei_tseng_notch</strong> <code class="def-code-arguments">(<var class="var">frequencies</var>, <var class="var">bandwidths</var>)</code></span></dt>
@@ -3357,7 +3072,7 @@ compatibility, take the absolute value.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="sftrans">
-<h4 class="subsection">3.7.27 sftrans</h4>
+<h4 class="subsection">3.7.25 sftrans</h4>
 <a class="index-entry-id" id="index-sftrans"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-sftrans-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">Sz</var>, <var class="var">Sp</var>, <var class="var">Sg</var>] =</code> <strong class="def-name">sftrans</strong> <code class="def-code-arguments">(<var class="var">Sz</var>, <var class="var">Sp</var>, <var class="var">Sg</var>, <var class="var">W</var>, <var class="var">stop</var>)</code></span></dt>
@@ -3606,8 +3321,296 @@ IEEE Trans. on Signal Processing, 46(2):497-501, February 1998.
  http://cnx.org/content/m10577
 </p></dd></dl>
 </div>
+<div class="subsection-level-extent" id="firpm">
+<h4 class="subsection">3.8.5 firpm</h4>
+<a class="index-entry-id" id="index-firpm"></a>
+<dl class="first-deftypefn def-block">
+<dt class="deftypefn def-line" id="index-firpm-1"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, <var class="var">a</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-2"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, @<var class="var">respFn</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-3"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, {@<var class="var">respFn</var>, &hellip;})</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-4"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;, <var class="var">w</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-5"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;, <var class="var">class</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-6"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;, {<var class="var">accuracy, &hellip;}</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-7"><span class="category-def">Loadable Function: </span><span><code class="def-type">[<var class="var">b</var>, <var class="var">minimax</var>] =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpm-8"><span class="category-def">Loadable Function: </span><span><code class="def-type">[<var class="var">b</var>, <var class="var">minimax</var>, <var class="var">res</var>] =</code> <strong class="def-name">firpm</strong> <code class="def-code-arguments">(&hellip;)</code></span></dt>
+<dd><a class="index-entry-id" id="index-signal-processing"></a>
+<p>Designs a linear-phase FIR filter according to given specifications and the
+&lsquo;minimax&rsquo; criterion.  The method (per McClellan et al.<a class="footnote" id="DOCF1" href="#FOOT1"><sup>1</sup></a>) uses successive approximation to minimize
+the maximum weighted error between the desired and actual frequency response of
+the filter.  Such filters are variably described as being &lsquo;minimax&rsquo;,
+&lsquo;equiripple&rsquo;, or &lsquo;optimal (in the Chebyshev sense)&rsquo;.
+</p>
+<h3 class="heading" id="Arguments">Arguments</h3>
+<dl class="table">
+<dt><var class="var">&hellip;</var></dt>
+<dd><p>Where shown as the first argument to <code class="code">firpm</code>, indicates that any
+previously-indicated list of arguments may substitute for the ellipsis.
+</p>
+</dd>
+<dt><var class="var">n</var></dt>
+<dd><p>A positive integer giving the filter order.
+</p>
+</dd>
+<dt><var class="var">f</var></dt>
+<dd><p>A vector of real-numbers, increasing in the range [0,1], giving the frequencies
+of the left and right edges of each band for which a specific amplitude
+response is desired: [l1 r1 l2 r2 &hellip;].  1 represents the
+Nyquist-frequency.  Transition-bands are defined implicitly as the regions
+between or outside the given bands.
+</p>
+</dd>
+<dt><var class="var">a</var></dt>
+<dd><p>A vector of real-numbers giving the desired amplitude response.  An amplitude
+value is given either for each band edge: [a(l1) a(r1) a(l2) a(r2) &hellip;], or
+for each band: [a1 a2 &hellip;].  In the former case, in-band amplitude is
+determined by linear interpolation between the given band-edge values.  1
+represents unity-gain, 0 represents infinite attenuation, and &minus;1
+represents a phase change of pi radians.
+</p>
+<p>Note that amplitude response is necessarily zero at <var class="var">f</var>=0 for type III and
+IV filters, and at <var class="var">f</var>=1 for type II and III filters.
+</p>
+</dd>
+<dt><var class="var">@respFn</var></dt>
+<dd><p>A handle to a &lsquo;response function&rsquo; that supplies the desired amplitude response
+and error-weighting.  This, unlike <var class="var">a</var> above, allows the response to be
+arbitrary (subject to the note above).  <code class="code">firpm</code> invokes the response
+function according to the following syntax:
+</p>
+<div class="example">
+<pre class="example-preformatted"><var class="var">ag</var> = <code class="code">respFn</code> (<var class="var">n</var>,<var class="var">f</var>,<var class="var">g</var>,<var class="var">w</var>, ...)
+[<var class="var">ag</var> <var class="var">wg</var>] = <code class="code">respFn</code> (<var class="var">n</var>,<var class="var">f</var>,<var class="var">g</var>,<var class="var">w</var>, ...)
+<var class="var">symmetry</var> = <code class="code">respFn</code> (&quot;defaults&quot;, {<var class="var">n</var>,<var class="var">f</var>,<var class="var">g</var>,<var class="var">w</var>, ...})
+</pre></div>
+<p>where:
+</p><ul class="itemize mark-bullet">
+<li><var class="var">n</var> and <var class="var">f</var> are as given to <code class="code">firpm</code>.
+</li><li><var class="var">w</var> is as given to <code class="code">firpm</code>, or ones if not given.
+</li><li><var class="var">ag</var> and <var class="var">wg</var> are the desired amplitude and weighting functions
+evaluated at each frequency in vector <var class="var">g</var> (which are frequencies within the
+non-transition bands of <var class="var">f</var>).  Returning <var class="var">ag</var> alone gives uniform
+weighting.
+</li><li><var class="var">symmetry</var> is either <code class="code">&quot;even&quot;</code> or <code class="code">&quot;odd&quot;</code>; this provides an
+alternative to using the <var class="var">class</var> values <code class="code">&quot;symmetric&quot;</code>
+and <code class="code">&quot;antisymmetric&quot;</code>.
+</li><li>Per the ellipses shown here and above, when @<var class="var">respFn</var> is given contained
+in a cell-array, any additionally contained values are appended to the
+<var class="var">respFn</var> invocation argument-list.
+</li></ul>
+</dd>
+<dt><var class="var">w</var></dt>
+<dd><p>When used in conjunction with <var class="var">a</var>, <var class="var">w</var> is a vector of positive
+real-numbers giving error-weightings to be applied at each given band-edge
+[w(l1) w(r1) w(l2) w(r2) &hellip;], or for each band [w1 w2 &hellip;].  In the
+former case, in-band weighting is determined by linear interpolation between
+the given band-edge values.  A higher relative error weighting yields a lower
+relative error.
+</p>
+<p>When used in conjunction with @<var class="var">respFn</var>, <var class="var">w</var> is a vector (constrained
+as above) that is passed through to <var class="var">respFn</var>.
+</p>
+</dd>
+<dt><var class="var">class</var></dt>
+<dd><p>A string, which may be abbreviated, giving the filter-class:
+</p><ul class="itemize mark-bullet">
+<li><code class="code">&quot;symmetric&quot;</code> (the default) for type I or II filters,
+</li><li><code class="code">&quot;antisymmetric&quot;</code> (or <code class="code">&quot;hilbert&quot;</code>) for standard type III or IV
+filters,
+</li><li><code class="code">&quot;differentiator&quot;</code> for type III or IV filters with inverted phase and
+with error-weighting (further to <var class="var">w</var>) of 2/f applied in the pass-band(s).
+</li></ul>
+</dd>
+<dt><var class="var">accuracy, &hellip;</var></dt>
+<dd><p>Up to three properties contained within a cell-array: <var class="var">accuracy</var>,
+<var class="var">persistence</var>, <var class="var">robustness</var>, that respectively control how close the
+computed filter will be to the ideal minimax solution, the number of
+computation iterations over which the required accuracy will be sought, and the
+precision of certain internal processing.  Each can each be set to a small
+positive number (typically &le;3), to increase the relevant item; this may
+increase computation time, but the need to do so should be rare.  A value of 0
+can be used to leave an item unchanged.
+</p>
+<p>Alternatively, setting <var class="var">accuracy</var> &ge;16 emulates <small class="sc">MATLAB</small>&rsquo;s
+<var class="var">lgrid</var> argument.
+</p>
+</dd>
+</dl>
+<h3 class="heading" id="Results">Results</h3>
+<p>If a problem occurs during the computation, a diagnostic message will normally
+be displayed.  If this happens, adjusting <var class="var">accuracy</var>, <var class="var">persistence</var>, or
+<var class="var">robustness</var> may provide the solution.  Some filters however, may not be
+realizable due to machine-precision limitations.  If a filter can be computed,
+returned values are as follows:
+</p>
+<dl class="table">
+<dt><var class="var">b</var></dt>
+<dd><p>A length <var class="var">N</var>+1 row-vector containing the computed filter coefficients.
+</p>
+</dd>
+<dt><var class="var">minimax</var></dt>
+<dd><p>The absolute value of the minimized, maximum weighted error, or this number
+negated if the required accuracy could not be achieved.
+</p>
+</dd>
+<dt><var class="var">res</var></dt>
+<dd><p>A structure of data relating to the filter computation and a partial
+response-analysis of the resultant filter; fields are vectors:
+</p><blockquote class="quotation">
+<table class="multitable">
+<tbody><tr><td width="12%"><code class="code">fgrid</code></td><td width="60%">Analysis frequencies per <var class="var">f</var>.</td></tr>
+<tr><td width="12%"><code class="code">des</code></td><td width="60%">Desired amplitude response.</td></tr>
+<tr><td width="12%"><code class="code">wt</code></td><td width="60%">Error weighting.</td></tr>
+<tr><td width="12%"><code class="code">H</code></td><td width="60%">Complex frequency response.</td></tr>
+<tr><td width="12%"><code class="code">error</code></td><td width="60%">Desired minus actual amplitude response.</td></tr>
+<tr><td width="12%"><code class="code">iextr</code></td><td width="60%">Indices of local peaks in <code class="code">error</code>.</td></tr>
+<tr><td width="12%"><code class="code">fextr</code></td><td width="60%">Frequencies of local peaks in <code class="code">error</code>.</td></tr>
+</tbody>
+</table>
+</blockquote>
+</dd>
+</dl>
+<p>Using <var class="var">res</var> is not recommended because it can be slow to compute and, since
+the analysis excludes transition-bands, any &lsquo;anomalies&rsquo;<a class="footnote" id="DOCF2" href="#FOOT2"><sup>2</sup></a> therein are not easy to
+discern.  In general, <code class="code">freqz</code> suffices to check that the response of the
+computed filter is satisfactory.
+</p>
+<h3 class="heading" id="Examples">Examples</h3>
+<div class="example">
+<div class="group"><pre class="example-preformatted"># Low-pass with frequencies in Hz:
+Fs = 96000; Fn = Fs/2; # Sampling &amp; Nyquist frequencies.
+b = firpm (50, [0 20000 28000 48000] / Fn, [1 0]);
+</pre></div></div>
+<div class="example">
+<div class="group"><pre class="example-preformatted"># Type IV high-pass:
+b = firpm (31, [0 0.5 0.7 1], [0 1], &quot;antisym&quot;);
+</pre></div></div>
+<div class="example">
+<div class="group"><pre class="example-preformatted"># Inverse-sinc (arbitrary response):
+b = firpm (20, [0 0.5 0.9 1], @(n,f,g,w) ...
+deal ((g&lt;=f(2))./sinc (g), (g&gt;=f(3))*9+1));
+</pre></div></div>
+<div class="example">
+<div class="group"><pre class="example-preformatted"># Band-pass with filter-response check:
+freqz (firpm (40, [0 3 4 6 8 10]/10, [0 1 0]))
+</pre></div></div>
+<p>Further examples can be found in the <code class="code">firpm</code> and <code class="code">firpmord</code>
+demonstration scripts.
+</p>
+<h3 class="heading" id="Compatibility">Compatibility</h3>
+<p>Given invalid filter specifications, Octave emits an error and does not produce
+a filter; <small class="sc">MATLAB</small> in such circumstances may still produce filter
+coefficients.
+</p>
+<p>Unlike with <small class="sc">MATLAB</small>, with Octave <var class="var">minimax</var> can be negative; for
+compatibility, take the absolute value.
+</p>
+<p><strong class="strong">See also:</strong> firpmord.
+</p>
+</dd></dl>
+</div>
+<div class="subsection-level-extent" id="firpmord">
+<h4 class="subsection">3.8.6 firpmord</h4>
+<a class="index-entry-id" id="index-firpmord"></a>
+<dl class="first-deftypefn def-block">
+<dt class="deftypefn def-line" id="index-firpmord-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">n</var>, <var class="var">Fout</var>, <var class="var">a</var>, <var class="var">w</var>] =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpmord-2"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">n</var>, <var class="var">Fout</var>, <var class="var">a</var>, <var class="var">w</var>] =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>, <var class="var">fs</var>)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpmord-3"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">c</var> =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>, &quot;cell&quot;)</code></span></dt>
+<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-firpmord-4"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">c</var> =</code> <strong class="def-name">firpmord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">a</var>, <var class="var">d</var>, <var class="var">fs</var>, &quot;cell&quot;)</code></span></dt>
+<dd><a class="index-entry-id" id="index-signal-processing-1"></a>
+<p>Estimate the filter-order needed for <code class="code">firpm</code> to design a type-I or
+ type-II linear-phase FIR filter according to the given specifications.
+</p>
+<h3 class="heading" id="Arguments-1">Arguments</h3>
+<dl class="table">
+<dt><var class="var">f</var></dt>
+<dd><p>A vector of real-numbers, increasing in the range (0, <var class="var">fs</var>/2), giving the
+ frequencies of the left and right edges of each band for which a specific
+ amplitude response is desired (omitting 0 and <var class="var">fs</var>/2, which are implied):
+ [r1 l2 r2 &hellip;].  Transition-bands are defined implicitly as the regions
+ between the given bands.
+</p>
+</dd>
+<dt><var class="var">a</var></dt>
+<dd><p>A vector of real-numbers giving the ideal amplitude response.  An amplitude
+ value is given for each band specified by <var class="var">f</var>: [a1 a2 &hellip;].  1
+ represents unity-gain, 0 represents infinite attenuation, and &minus;1
+ represents a phase change of pi radians.
+</p>
+</dd>
+<dt><var class="var">d</var></dt>
+<dd><p>A vector of positive real-numbers giving the maximum allowable linear
+ deviation from the amplitudes given in <var class="var">a</var>, thus constraining the actual
+ amplitude response (where defined by <var class="var">f</var>) to be within <var class="var">a</var> +/&minus;
+<var class="var">d</var>.  Note that, though related, <var class="var">d</var> does not equate to
+<code class="code">firpm</code>&rsquo;s <var class="var">w</var> argument.
+</p>
+</dd>
+<dt><var class="var">fs</var></dt>
+<dd>
+<p>The sampling-frequency, which defaults to 2.
+</p>
+</dd>
+</dl>
+<h3 class="heading" id="Usage">Usage</h3>
+<p>The function returns the estimated filter-order, together with the other
+ design specification values, in one of two forms suitable for use with
+<code class="code">firpm</code>.  By default, multiple return values are used; alternatively, by
+ giving <code class="code">&quot;cell&quot;</code> (or <code class="code">&quot;c&quot;</code>) as the last argument to <code class="code">firpmord</code>,
+ the returned values are contained within a cell-array that can, if desired,
+ be passed directly to <code class="code">firpm</code>.
+</p>
+<p>The following examples illustrate the use of both mechanisms, as well as
+ aspects of <code class="code">firpmord</code> usage in general:
+</p>
+<div class="example">
+<div class="group"><pre class="example-preformatted"> # Low-pass; frequencies in kHz:
+ [n f a w] = firpmord ([2.5 3], [1 0], [0.01 db2mag(-60)], 8);
+ b = firpm (n, f, a, w);
+</pre></div></div>
+<div class="example">
+<div class="group"><pre class="example-preformatted"> # Band-pass:
+ c = firpmord ([3 4 8 9], [0 1 0], [1e-3 1e-2 1e-3], 20, &quot;cell&quot;);
+ b = firpm (c{:});
+</pre></div></div>
+<div class="example">
+<div class="group"><pre class="example-preformatted"> # High-pass:
+ b = firpm (firpmord ([6.4 8]/16, [0 1], [1e-4 0.01], &quot;c&quot;){:});
+</pre></div></div>
+<p>In cases where elements of <var class="var">d</var> follow a repeating pattern (e.g. all the
+ elements are equal, or elements corresponding to pass-bands are equal and
+ elements corresponding to stop-bands are equal), only as many elements as are
+ needed to establish the pattern need be given.
+</p>
+<p>For example, the following <code class="code">firpmord</code> invocation pairs are equivalent:
+</p>
+<div class="example">
+<div class="group"><pre class="example-preformatted"> # Low-pass:
+ firpmord ([0.4 0.5], [0 1], [db2mag(-72) db2mag(-72)]);
+ firpmord ([0.4 0.5], [0 1], [db2mag(-72)]);
+</pre></div></div>
+<div class="example">
+<div class="group"><pre class="example-preformatted"> # Multi-band-pass:
+ ds = db2mag(-80); dp = 0.01;
+ firpmord ([1 2 3 4 5 6 7 8]/10, [0 1 0 1 0], [ds dp ds dp ds]);
+ firpmord ([1 2 3 4 5 6 7 8]/10, [0 1 0 1 0], [ds dp]);
+</pre></div></div>
+<h3 class="heading" id="Notes">Notes</h3>
+<p>The estimation algorithm used is per Ichige et al.<a class="footnote" id="DOCF3" href="#FOOT3"><sup>3</sup></a> Accuracy tends to decrease as
+ the number of bands increases.  Even with two bands (i.e. high-pass or
+ low-pass), the algorithm may under- or over-estimate.  See the
+<code class="code">firpmord</code> demonstrations for some examples.
+</p>
+<p>In order to precisely determine the minimum order needed for a particular
+ design, <code class="code">firpmord</code> could be used to seed an algorithm iterating
+ invocations of <code class="code">firpm</code> (as exemplified in demonstration number five).
+</p>
+<h3 class="heading" id="Related-documentation">Related documentation</h3>
+<p><strong class="strong">See also:</strong> firpm, kaiserord.
+</p>
+</dd></dl>
+</div>
 <div class="subsection-level-extent" id="gaussdesign">
-<h4 class="subsection">3.8.5 gaussdesign</h4>
+<h4 class="subsection">3.8.7 gaussdesign</h4>
 <a class="index-entry-id" id="index-gaussdesign"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-gaussdesign-1"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">h</var> =</code> <strong class="def-name">gaussdesign</strong> <code class="def-code-arguments">(<var class="var">bt</var>, <var class="var">span</var>, <var class="var">sps</var>)</code></span></dt>
@@ -3647,7 +3650,7 @@ IEEE Trans. on Signal Processing, 46(2):497-501, February 1998.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="kaiserord">
-<h4 class="subsection">3.8.6 kaiserord</h4>
+<h4 class="subsection">3.8.8 kaiserord</h4>
 <a class="index-entry-id" id="index-kaiserord"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-kaiserord-1"><span class="category-def">Function File: </span><span><code class="def-type">[<var class="var">n</var>, <var class="var">Wn</var>, <var class="var">beta</var>, <var class="var">ftype</var>] =</code> <strong class="def-name">kaiserord</strong> <code class="def-code-arguments">(<var class="var">f</var>, <var class="var">m</var>, <var class="var">dev</var>)</code></span></dt>
@@ -3689,7 +3692,7 @@ IEEE Trans. on Signal Processing, 46(2):497-501, February 1998.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="qp_005fkaiser">
-<h4 class="subsection">3.8.7 qp_kaiser</h4>
+<h4 class="subsection">3.8.9 qp_kaiser</h4>
 <a class="index-entry-id" id="index-qp_005fkaiser"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-qp_005fkaiser-1"><span class="category-def">Function File: </span><span><strong class="def-name">qp_kaiser</strong> <code class="def-code-arguments">(<var class="var">nb</var>, <var class="var">at</var>)</code></span></dt>
@@ -3710,7 +3713,7 @@ IEEE Trans. on Signal Processing, 46(2):497-501, February 1998.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="rcosdesign">
-<h4 class="subsection">3.8.8 rcosdesign</h4>
+<h4 class="subsection">3.8.10 rcosdesign</h4>
 <a class="index-entry-id" id="index-rcosdesign"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-rcosdesign-1"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">rcosdesign</strong> <code class="def-code-arguments">(<var class="var">beta</var>, <var class="var">span</var>, <var class="var">sps</var>)</code></span></dt>
@@ -3743,7 +3746,7 @@ IEEE Trans. on Signal Processing, 46(2):497-501, February 1998.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="remez">
-<h4 class="subsection">3.8.9 remez</h4>
+<h4 class="subsection">3.8.11 remez</h4>
 <a class="index-entry-id" id="index-remez"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-remez-1"><span class="category-def">Loadable Function: </span><span><code class="def-type"><var class="var">b</var> =</code> <strong class="def-name">remez</strong> <code class="def-code-arguments">(<var class="var">n</var>, <var class="var">f</var>, <var class="var">a</var>)</code></span></dt>
@@ -3777,7 +3780,7 @@ slower to compute.
 </p></dd></dl>
 </div>
 <div class="subsection-level-extent" id="sgolay">
-<h4 class="subsection">3.8.10 sgolay</h4>
+<h4 class="subsection">3.8.12 sgolay</h4>
 <a class="index-entry-id" id="index-sgolay"></a>
 <dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-sgolay-1"><span class="category-def">Function File: </span><span><code class="def-type"><var class="var">f</var> =</code> <strong class="def-name">sgolay</strong> <code class="def-code-arguments">(<var class="var">p</var>, <var class="var">n</var>)</code></span></dt>

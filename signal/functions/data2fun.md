@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/8_data2fun/"
 pkg_name: "signal"
-pkg_version: "1.4.8"
+pkg_version: "1.4.9"
 pkg_description: "Signal processing tools, including filtering, windowing and display functions."
 title: "Signal Toolkit - data2fun"
 category: "Utility"

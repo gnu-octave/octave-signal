@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/6_rc2lar/"
 pkg_name: "signal"
-pkg_version: "1.4.8"
+pkg_version: "1.4.9"
 pkg_description: "Signal processing tools, including filtering, windowing and display functions."
 title: "Signal Toolkit - rc2lar"
 category: "Utility"

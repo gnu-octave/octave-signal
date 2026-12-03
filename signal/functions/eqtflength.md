@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/10_eqtflength/"
 pkg_name: "signal"
-pkg_version: "1.4.8"
+pkg_version: "1.4.9"
 pkg_description: "Signal processing tools, including filtering, windowing and display functions."
 title: "Signal Toolkit - eqtflength"
 category: "Utility"
@@ -101,8 +101,11 @@ navigation:
 </p>
 <div class="example">
 <pre class="example-preformatted"> [b, a] = eqtflength ([1 2], [1 0.5 0.25])
-      b = [1 2 0]
-      a = [1 0.5 0.25]
+ &rArr;
+      b =
+          1 2 0
+      a =
+          1.0000 0.5000 0.2500
  </pre></div>
 
 

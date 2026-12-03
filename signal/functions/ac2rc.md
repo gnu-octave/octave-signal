@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/5_ac2rc/"
 pkg_name: "signal"
-pkg_version: "1.4.8"
+pkg_version: "1.4.9"
 pkg_description: "Signal processing tools, including filtering, windowing and display functions."
 title: "Signal Toolkit - ac2rc"
 category: "Utility"

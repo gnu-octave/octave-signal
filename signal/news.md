@@ -3,7 +3,7 @@ layout: "default"
 permalink: "/news/"
 title: "Signal Toolkit - News"
 pkg_name: "signal"
-version: "1.4.8"
+version: "1.4.9"
 description: "Signal processing tools, including filtering, windowing and display functions."
 navigation:
 - id: "overview"
@@ -19,6 +19,16 @@ navigation:
   url: "/manual"
 ---
 <pre>
+Summary of important user-visible changes for signal 1.4.9:
+----------------------------------------------------------
+
+ ** Minor bug fixes and documentation improvements have been made to the
+    following functions:
+
+    eqtflength    filternorm  firpm
+    firpmord      freqs       mexihat
+    movingrms     wrev        xcorr2
+
 Summary of important user-visible changes for signal 1.4.8:
 ----------------------------------------------------------
 
