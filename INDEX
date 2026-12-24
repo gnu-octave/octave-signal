@@ -111,9 +111,11 @@ IIR Filter Design
   pei_tseng_notch
   sftrans
 FIR Filter Design
+  cfirpm
   cl2bp
   fir1
   fir2
+  firgr
   firls
   firpm
   firpmord
@@ -153,9 +155,11 @@ Power Spectrum Analysis
   db2pow
   mscohere
   pburg
+  peig
   pow2db
   pwelch
   pyulear
+  rooteig
   tfe
   tfestimate
   __power
@@ -213,6 +217,7 @@ Utility
   is2rc
   lar2rc
   marcumq
+  polyscale
   primitive
   rc2is
   rc2lar
