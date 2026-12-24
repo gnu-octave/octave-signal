@@ -3,11 +3,13 @@ Signals
   buffer
   chirp
   cmorwavf
+  demod
   diric
   gauspuls
   gmonopuls
   mexihat
   meyeraux
+  modulate
   morlet
   pulstran
   rectpuls
@@ -114,6 +116,7 @@ FIR Filter Design
   cl2bp
   fir1
   fir2
+  fircls1
   firls
   firpm
   firpmord
@@ -153,9 +156,11 @@ Power Spectrum Analysis
   db2pow
   mscohere
   pburg
+  pmusic
   pow2db
   pwelch
   pyulear
+  rootmusic
   tfe
   tfestimate
   __power
@@ -188,12 +193,17 @@ System Identification
   ac2poly
   ac2rc
   arburg
+  arcov
+  armcov
   aryule
   invfreq
   invfreqs
   invfreqz
   levinson
   lpc
+  poly2ac
+  rc2ac
+  schurrc
 Sample Rate Change
   data2fun
   decimate
