@@ -145,10 +145,11 @@ function [hr_out, w_out, phi_out] = zerophase (b, a = 1, n = 512, region = [], f
   hr = real (h .* exp (-1i * phi));
 
   if (nargout == 0)
-    plot (w, hr);
     if (isempty (fs))
-      xlabel ("Frequency (rad/sample)");
+      plot (w / pi, hr);
+      xlabel ("Normalized Frequency (\\times\\pi rad/sample)");
     else
+      plot (w, hr);
       xlabel ("Frequency (Hz)");
     endif
     ylabel ("Zero-phase response");

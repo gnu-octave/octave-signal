@@ -170,11 +170,12 @@ function [phi_out, w_out] = phasedelay (b, a = 1, n = 512, region = [], fs = [])
   endif
 
   if (nargout == 0)
-    plot (w, pd);
     if (isempty (fs))
-      xlabel ("Frequency (rad/sample)");
+      plot (w / pi, pd);
+      xlabel ("Normalized Frequency (\\times\\pi rad/sample)");
       ylabel ("Phase delay (samples)");
     else
+      plot (w, pd);
       xlabel ("Frequency (Hz)");
       ylabel ("Phase delay (s)");
     endif
