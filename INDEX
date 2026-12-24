@@ -112,13 +112,16 @@ IIR Filter Design
   sftrans
 FIR Filter Design
   cl2bp
+  equiripple
   fir1
   fir2
   firls
   firpm
   firpmord
+  freqsamp
   gaussdesign
   kaiserord
+  kaiserwin
   qp_kaiser
   rcosdesign
   remez
@@ -166,6 +169,10 @@ Window Functions
   bohmanwin
   boxcar
   chebwin
+  dpssclear
+  dpssdir
+  dpssload
+  dpsssave
   enbw
   expwin
   flattopwin
