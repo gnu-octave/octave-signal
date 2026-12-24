@@ -47,7 +47,6 @@ Filtering
 Filter Analysis
   filternorm
   filtord
-  firtype
   freqs
   freqspace
   freqs_plot
@@ -56,14 +55,11 @@ Filter Analysis
   impz
   impzlength
   isallpass
-  isfir
   ismaxphase
   isminphase
   isstable
-  phasedelay
   phasez
   stepz
-  zerophase
   zplane
 Filter Conversion
   cell2sos
@@ -153,9 +149,13 @@ Power Spectrum Analysis
   db2pow
   mscohere
   pburg
+  pcov
+  pmcov
+  pmtm
   pow2db
   pwelch
   pyulear
+  spectrogram
   tfe
   tfestimate
   __power
@@ -166,6 +166,7 @@ Window Functions
   bohmanwin
   boxcar
   chebwin
+  dpss
   enbw
   expwin
   flattopwin
