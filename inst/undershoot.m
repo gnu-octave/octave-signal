@@ -1,0 +1,163 @@
+## Copyright (C) 2026 Leonardo Araujo <leolca@gmail.com>
+##
+## This program is free software: you can redistribute it and/or modify
+## it under the terms of the GNU General Public License as published by
+## the Free Software Foundation, either version 3 of the License, or
+## (at your option) any later version.
+##
+## This program is distributed in the hope that it will be useful,
+## but WITHOUT ANY WARRANTY; without even the implied warranty of
+## MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+## GNU General Public License for more details.
+##
+## You should have received a copy of the GNU General Public License
+## along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+## -*- texinfo -*-
+## @deftypefn  {Function File} {@var{us} =} undershoot (@var{x})
+## @deftypefnx {Function File} {@var{us} =} undershoot (@var{x}, @var{fs})
+## @deftypefnx {Function File} {@var{us} =} undershoot (@var{x}, @var{t})
+## @deftypefnx {Function File} {[@var{us}, @var{uslev}, @var{usinst}] =} undershoot (@dots{})
+## @deftypefnx {Function File} {[@dots{}] =} undershoot (@dots{}, @var{name}, @var{value})
+## @deftypefnx {Function File} {} undershoot (@dots{})
+##
+## Compute the percentage undershoot @var{us} for each transition in a
+## bilevel waveform @var{x}, relative to the state-level span.
+##
+## Optional outputs @var{uslev} and @var{usinst} return the undershoot
+## extremum amplitude and time instant for each transition.  Name-Value pairs:
+## @qcode{"StateLevels"} and @qcode{"Tolerance"}.
+##
+## Example:
+## @example
+## x = [zeros(10, 1); linspace(0, 1.2, 15)'; linspace(1.2, 0.9, 10)'; ones(30, 1)];
+## us = undershoot (x, "StateLevels", [0, 1])
+## @end example
+##
+## @seealso{overshoot, settlingtime, statelevels}
+## @end deftypefn
+
+function [us, uslev, usinst] = undershoot (x, varargin)
+
+  if (nargin < 1)
+    print_usage ();
+  endif
+
+  if (! isnumeric (x) || ! isreal (x) || ! isvector (x) || isempty (x))
+    error ("undershoot: X must be a non-empty real vector");
+  endif
+
+  x = x(:);
+  N = length (x);
+  t = (0:(N - 1))';
+  levels = [];
+
+  idx = 1;
+  if (numel (varargin) >= 1 && isnumeric (varargin{1}))
+    arg1 = varargin{1};
+    if (isscalar (arg1))
+      if (! isreal (arg1) || arg1 <= 0)
+        error ("undershoot: FS must be a positive real scalar");
+      endif
+      t = (0:(N - 1))' / arg1;
+    elseif (isvector (arg1) && numel (arg1) == N)
+      t = arg1(:);
+    else
+      error ("undershoot: T must be a vector of the same length as X");
+    endif
+    idx = 2;
+  endif
+
+  while (idx <= numel (varargin))
+    if (idx + 1 > numel (varargin) || ! ischar (varargin{idx}))
+      error ("undershoot: expected Name-Value argument pairs");
+    endif
+    pname = lower (varargin{idx});
+    pval = varargin{idx + 1};
+    switch (pname)
+      case "statelevels"
+        if (! isnumeric (pval) || numel (pval) != 2 || pval(1) >= pval(2))
+          error ("undershoot: StateLevels must be [low, high] with low < high");
+        endif
+        levels = pval(:).';
+      case "tolerance"
+        if (! isscalar (pval) || pval <= 0 || pval >= 50)
+          error ("undershoot: Tolerance must be in (0, 50)");
+        endif
+      otherwise
+        error ("undershoot: unknown parameter '%s'", varargin{idx});
+    endswitch
+    idx += 2;
+  endwhile
+
+  if (isempty (levels))
+    levels = statelevels (x);
+  endif
+
+  span = levels(2) - levels(1);
+  mid = mean (levels);
+
+  xm = x - mid;
+  up_m = find (xm(1:(end - 1)) < 0 & xm(2:end) >= 0);
+  dn_m = find (xm(1:(end - 1)) > 0 & xm(2:end) <= 0);
+  up_t = t(up_m) - xm(up_m) .* (t(up_m + 1) - t(up_m)) ./ (xm(up_m + 1) - xm(up_m));
+  dn_t = t(dn_m) - xm(dn_m) .* (t(dn_m + 1) - t(dn_m)) ./ (xm(dn_m + 1) - xm(dn_m));
+
+  [all_t, ord] = sort ([up_t; dn_t]);
+  is_up = [true(size (up_t)); false(size (dn_t))](ord);
+
+  us_val = zeros (numel (all_t), 1);
+  uslev_val = zeros (numel (all_t), 1);
+  usinst_val = zeros (numel (all_t), 1);
+
+  for k = 1:numel (all_t)
+    if (k > 1)
+      t_prev = all_t(k - 1);
+    else
+      t_prev = t(1);
+    endif
+    t_curr = all_t(k);
+    reg = find (t >= t_prev & t <= t_curr);
+    if (is_up(k))
+      [pk, rel] = min (x(reg));
+      us_val(k) = max (0, 100 * (levels(1) - pk) / span);
+    else
+      [pk, rel] = max (x(reg));
+      us_val(k) = max (0, 100 * (pk - levels(2)) / span);
+    endif
+    uslev_val(k) = pk;
+    usinst_val(k) = t(reg(rel));
+  endfor
+
+  if (nargout == 0)
+    plot (t, x);
+    hold ("on");
+    plot ([t(1); t(end)], [levels(1); levels(1)], "k:");
+    plot ([t(1); t(end)], [levels(2); levels(2)], "k:");
+    plot (usinst_val, uslev_val, "ro", "markersize", 6);
+    hold ("off");
+    xlabel ("Time");
+    ylabel ("Amplitude");
+    title ("Undershoot");
+    grid ("on");
+  else
+    us = us_val;
+    uslev = uslev_val;
+    usinst = usinst_val;
+  endif
+
+endfunction
+
+%!demo
+%! x = [zeros(10, 1); linspace(0, -0.15, 10)'; linspace(-0.15, 1, 15)'; ones(30, 1)];
+%! undershoot (x, "StateLevels", [0, 1]);
+
+%!error undershoot ()
+%!error undershoot ([])
+
+%!test
+%! ## Pre-transition dip to -0.15 gives 15% undershoot.
+%! x = [zeros(10, 1); linspace(0, -0.15, 10)'; linspace(-0.15, 1, 15)'; ones(30, 1)];
+%! [us, lev] = undershoot (x, "StateLevels", [0, 1]);
+%! assert (us, 15, 1e-12);
+%! assert (lev, -0.15, 1e-12);
