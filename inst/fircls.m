@@ -26,8 +26,9 @@
 ## (length @code{length (@var{f}) - 1}), and @var{up} and @var{lo} specify the
 ## upper and lower amplitude bounds for each band.
 ##
-## Optional @var{display} (@qcode{"none"}, @qcode{"plot"}, @qcode{"iter"},
-## or @qcode{"both"}) controls plotting of the resulting frequency response.
+## Optional @var{display} (@qcode{"none"}, @qcode{"plot"}, @qcode{"trace"},
+## @qcode{"iter"}, or @qcode{"both"}) controls plotting and textual error
+## display of the resulting frequency response.
 ##
 ## Example:
 ## @example
@@ -118,11 +119,22 @@ function b = fircls (n, f, amp, up, lo, display_opt = "none")
   A0 = Phi(keep, :) * c0;
   if (all (A0 >= l(keep) - 1e-12) && all (A0 <= u(keep) + 1e-12))
     c = c0;
+    qp_iter = 0;
   else
     [c, ~, info] = qp (c0, H, q, [], [], [], [], l(keep), Phi(keep, :), u(keep));
     if (info.info == 6)
       error ("fircls: constraints are infeasible for filter order N = %d", n);
     endif
+    qp_iter = info.solveiter;
+  endif
+
+  if (any (strcmpi (display_opt, {"trace", "iter", "both"})))
+    A_res = Phi(keep, :) * c;
+    err_uncon = max (abs (A0 - d(keep)));
+    err_con = max (abs (A_res - d(keep)));
+    l2_err = sqrt (mean ((A_res - d(keep)) .^ 2));
+    printf ("fircls: order=%d, qp_iter=%d, unconstrained_max_err=%.6g, constrained_max_err=%.6g, L2_err=%.6g\n", ...
+            n, qp_iter, err_uncon, err_con, l2_err);
   endif
 
   ## Recover impulse response b from cosine coefficients c.

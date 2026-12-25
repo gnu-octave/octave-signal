@@ -183,18 +183,43 @@ function [dist, ix, iy] = dtw (x, y, varargin)
   iy_path = flipud (py(1:len));
 
   if (nargout == 0)
-    subplot (2, 1, 1);
-    plot (x_orig);
-    hold ("on");
-    plot (y_orig);
-    hold ("off");
-    title ("Original Signals");
-    subplot (2, 1, 2);
-    plot (x(:, ix_path).');
-    hold ("on");
-    plot (y(:, iy_path).');
-    hold ("off");
-    title (sprintf ("Aligned Signals (Distance = %.4g)", dist));
+    is_cplx = ! isreal (x) || ! isreal (y);
+    if (is_cplx)
+      subplot (2, 1, 1);
+      plot3 (1:M, real (x(1, :)), imag (x(1, :)));
+      hold ("on");
+      plot3 (1:N, real (y(1, :)), imag (y(1, :)));
+      hold ("off");
+      xlabel ("Sample");
+      ylabel ("Real");
+      zlabel ("Imaginary");
+      title ("Original Signals");
+      grid ("on");
+      subplot (2, 1, 2);
+      t_al = 1:numel (ix_path);
+      plot3 (t_al, real (x(1, ix_path)), imag (x(1, ix_path)));
+      hold ("on");
+      plot3 (t_al, real (y(1, iy_path)), imag (y(1, iy_path)));
+      hold ("off");
+      xlabel ("Sample");
+      ylabel ("Real");
+      zlabel ("Imaginary");
+      title (sprintf ("Aligned Signals (Distance = %.4g)", dist));
+      grid ("on");
+    else
+      subplot (2, 1, 1);
+      plot (x_orig);
+      hold ("on");
+      plot (y_orig);
+      hold ("off");
+      title ("Original Signals");
+      subplot (2, 1, 2);
+      plot (x(:, ix_path).');
+      hold ("on");
+      plot (y(:, iy_path).');
+      hold ("off");
+      title (sprintf ("Aligned Signals (Distance = %.4g)", dist));
+    endif
   else
     ix = ix_path;
     iy = iy_path;

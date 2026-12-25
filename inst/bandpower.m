@@ -105,27 +105,28 @@ function p = bandpower (x, varargin)
     [pxx, f] = periodogram (x_col, win, nfft, fs);
   endif
 
-  if (! isnumeric (freqrange) || ! isreal (freqrange) || numel (freqrange) != 2 ...
-      || freqrange(1) >= freqrange(2))
-    error ("bandpower: FREQRANGE must be a 2-element increasing vector [fmin, fmax]");
+  if (! isnumeric (freqrange) || ! isreal (freqrange) || ! ismatrix (freqrange) ...
+      || columns (freqrange) != 2 || any (freqrange(:, 1) >= freqrange(:, 2)))
+    error ("bandpower: FREQRANGE must be an M-by-2 matrix with fmin < fmax");
   endif
 
-  ## Rectangle integration of PSD over [fmin, fmax].
-  df = [diff(f); f(end) - f(end - 1)];
-  ## Adjust bin widths at endpoints to match half-bin edges.
+  ## Rectangle integration of PSD over each [fmin, fmax] row.
   n_f = numel (f);
+  n_bands = rows (freqrange);
+  p = zeros (n_bands, columns (pxx));
   if (n_f >= 2)
-    edges = [(f(1:(end - 1)) + f(2:end)) / 2];
+    edges = (f(1:(end - 1)) + f(2:end)) / 2;
     bin_lo = [f(1); edges];
     bin_hi = [edges; f(end)];
-    ov_lo = max (bin_lo, freqrange(1));
-    ov_hi = min (bin_hi, freqrange(2));
-    width = max (0, ov_hi - ov_lo);
+    for b_idx = 1:n_bands
+      ov_lo = max (bin_lo, freqrange(b_idx, 1));
+      ov_hi = min (bin_hi, freqrange(b_idx, 2));
+      width = max (0, ov_hi - ov_lo);
+      p(b_idx, :) = sum (pxx .* width, 1);
+    endfor
   else
-    width = 1;
+    p = repmat (sum (pxx, 1), n_bands, 1);
   endif
-
-  p = sum (pxx .* width, 1);
 
 endfunction
 
@@ -173,3 +174,13 @@ endfunction
 %! [pxx, f] = periodogram (x, hamming (length (x)), [], fs);
 %! assert (bandpower (pxx, f, "psd"), 0.5, 0.02);
 %! assert (bandpower (pxx, f, [50 150], "psd"), 0.5, 0.02);
+
+%!test
+%! ## M-by-2 frequency range matrix returns M-by-C powers.
+%! fs = 1000;
+%! t = (0:999)' / fs;
+%! x = cos (2 * pi * 100 * t);
+%! p_mat = bandpower (x, fs, [50 150; 200 400]);
+%! assert (size (p_mat), [2, 1]);
+%! assert (p_mat(1), 0.5, 0.02);
+%! assert (p_mat(2), 0, 1e-4);

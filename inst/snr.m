@@ -20,6 +20,9 @@
 ## @deftypefnx {Function File} {[@var{r}, @var{noise}] =} snr (@var{x}, @var{fs}, @var{n})
 ## @deftypefnx {Function File} {[@var{r}, @var{noise}] =} snr (@var{pxx}, @var{f}, "psd")
 ## @deftypefnx {Function File} {[@var{r}, @var{noise}] =} snr (@var{pxx}, @var{f}, @var{n}, "psd")
+## @deftypefnx {Function File} {[@var{r}, @var{noise}] =} snr (@var{sxx}, @var{f}, @var{rbw}, "power")
+## @deftypefnx {Function File} {[@var{r}, @var{noise}] =} snr (@var{sxx}, @var{f}, @var{rbw}, @var{n}, "power")
+## @deftypefnx {Function File} {} snr (@dots{})
 ##
 ## Compute the signal-to-noise ratio (SNR) in decibels (dB).
 ##
@@ -35,6 +38,12 @@
 ##
 ## When @qcode{"psd"} is specified, @var{pxx} is treated as a one-sided
 ## power spectral density estimate with corresponding frequency vector @var{f}.
+## When @qcode{"power"} is specified, @var{sxx} is treated as a one-sided
+## power spectrum with frequency vector @var{f} and resolution bandwidth
+## @var{rbw} in Hz.
+##
+## With no output arguments, the spectrum is plotted with the fundamental
+## and harmonics marked.
 ##
 ## Example:
 ## @example
@@ -48,7 +57,7 @@
 
 function [r, noise_db] = snr (x, varargin)
 
-  if (nargin < 1 || nargin > 4)
+  if (nargin < 1 || nargin > 5)
     print_usage ();
   endif
 
@@ -64,29 +73,51 @@ function [r, noise_db] = snr (x, varargin)
     endif
     p_sig = sum (abs (x(:)) .^ 2);
     p_noise = sum (abs (y(:)) .^ 2);
-    r = 10 * log10 (p_sig / p_noise);
-    noise_db = 10 * log10 (p_noise);
+    r_val = 10 * log10 (p_sig / p_noise);
+    n_val = 10 * log10 (p_noise);
+    if (nargout == 0)
+      printf ("SNR = %.2f dB\n", r_val);
+    else
+      r = r_val;
+      noise_db = n_val;
+    endif
     return;
   endif
 
   ## Parse spectral / time-domain forms.
   is_psd = false;
+  is_power = false;
   nharm = 6;
   fs = 1;
+  rbw = [];
 
   if (nargin >= 2 && ischar (varargin{end}))
     fmt = lower (varargin{end});
-    if (! strcmp (fmt, "psd"))
-      error ("snr: unsupported format '%s'", varargin{end});
-    endif
-    is_psd = true;
     args = varargin(1:(end - 1));
-    if (isempty (args))
-      error ("snr: frequency vector F must be provided with 'psd'");
-    endif
-    f = args{1};
-    if (numel (args) >= 2)
-      nharm = args{2};
+    if (strcmp (fmt, "psd"))
+      is_psd = true;
+      if (isempty (args))
+        error ("snr: frequency vector F must be provided with 'psd'");
+      endif
+      f = args{1};
+      if (numel (args) >= 2)
+        nharm = args{2};
+      endif
+    elseif (strcmp (fmt, "power"))
+      is_power = true;
+      if (numel (args) < 2)
+        error ("snr: F and RBW must be provided with 'power'");
+      endif
+      f = args{1};
+      rbw = args{2};
+      if (! isscalar (rbw) || ! isreal (rbw) || rbw <= 0)
+        error ("snr: RBW must be a positive real scalar");
+      endif
+      if (numel (args) >= 3)
+        nharm = args{3};
+      endif
+    else
+      error ("snr: unsupported format '%s'", varargin{end});
     endif
   else
     if (nargin >= 2)
@@ -101,11 +132,11 @@ function [r, noise_db] = snr (x, varargin)
     error ("snr: N must be a positive integer");
   endif
 
-  if (is_psd)
+  if (is_psd || is_power)
     pxx = x(:);
     f = f(:);
     if (! isreal (pxx) || any (pxx < 0) || numel (pxx) != numel (f))
-      error ("snr: PXX and F must be matching real vectors");
+      error ("snr: PXX/SXX and F must be matching non-negative real vectors");
     endif
   else
     if (! isvector (x) || ! isreal (x))
@@ -121,8 +152,14 @@ function [r, noise_db] = snr (x, varargin)
   endif
 
   df = median (diff (f));
-  ## Estimate mainlobe half-width in bins (kaiser(N, 38) has ~8-bin mainlobe).
-  half_bw = 6 * df;
+  if (is_power)
+    half_bw = max (rbw / 2, df);
+    pow_spec = pxx;
+  else
+    ## Estimate mainlobe half-width in bins (kaiser(N, 38) has ~8-bin mainlobe).
+    half_bw = 6 * df;
+    pow_spec = pxx * df;
+  endif
 
   ## Locate fundamental peak (excluding DC bin).
   dc_mask = (f <= half_bw);
@@ -135,18 +172,40 @@ function [r, noise_db] = snr (x, varargin)
 
   ## Mask out DC, fundamental, and harmonics 2..nharm.
   noise_mask = ! dc_mask & ! fund_mask;
+  harm_freqs = [];
+  harm_vals = [];
   for k = 2:nharm
     fk = k * f_fund;
     if (fk <= f(end))
       noise_mask &= (abs (f - fk) > half_bw);
+      [~, h_idx] = min (abs (f - fk));
+      harm_freqs(end + 1) = f(h_idx);
+      harm_vals(end + 1) = pow_spec(h_idx);
     endif
   endfor
 
-  p_sig = sum (pxx(fund_mask)) * df;
-  p_noise = sum (pxx(noise_mask)) * df;
+  p_sig = sum (pow_spec(fund_mask));
+  p_noise = sum (pow_spec(noise_mask));
 
-  r = 10 * log10 (p_sig / p_noise);
-  noise_db = 10 * log10 (p_noise);
+  r_val = 10 * log10 (p_sig / p_noise);
+  n_val = 10 * log10 (p_noise);
+
+  if (nargout == 0)
+    plot (f, 10 * log10 (max (pow_spec, eps)));
+    hold ("on");
+    plot (f_fund, 10 * log10 (max (pow_spec(idx_fund), eps)), "go", "markersize", 8);
+    if (! isempty (harm_freqs))
+      plot (harm_freqs, 10 * log10 (max (harm_vals, eps)), "rx", "markersize", 7);
+    endif
+    hold ("off");
+    xlabel ("Frequency (Hz)");
+    ylabel ("Power (dB)");
+    title (sprintf ("SNR = %.2f dB", r_val));
+    grid ("on");
+  else
+    r = r_val;
+    noise_db = n_val;
+  endif
 
 endfunction
 
@@ -159,7 +218,7 @@ endfunction
 
 ## Test input validation
 %!error snr ()
-%!error snr (1, 1, 1, 1, 1)
+%!error snr (1, 1, 1, 1, 1, 1)
 %!error snr ([])
 %!error snr (1:4, 1:3)
 %!error snr (1:4, 0)
@@ -191,4 +250,14 @@ endfunction
 %! x = sin (2 * pi * 100 * t) + 0.01 * sin (2 * pi * 200 * t);
 %! [pxx, f] = periodogram (x, kaiser (length (x), 38), [], fs);
 %! r = snr (pxx, f, "psd");
+%! assert (r > 30);
+
+%!test
+%! ## Power spectrum input form with rbw.
+%! fs = 1000;
+%! f = (0:500)' * (fs / 1000);
+%! sxx = 1e-6 * ones (size (f));
+%! sxx(101) = 1.0;
+%! sxx(201) = 1e-4;
+%! r = snr (sxx, f, 2, "power");
 %! assert (r > 30);
