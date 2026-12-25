@@ -79,11 +79,13 @@ Filter Conversion
   sos2tf
   sos2zp
   sos2cell
+  ss2sos
   ss2tf
   ss2zp
   tf2sos
   tf2ss
   tf2zp
+  tf2zpk
   zp2sos
   zp2ss
   zp2tf
@@ -200,6 +202,12 @@ System Identification
   invfreqz
   levinson
   lpc
+  lsf2poly
+  poly2lsf
+  poly2rc
+  prony
+  rc2poly
+  rlevinson
 Sample Rate Change
   data2fun
   decimate
