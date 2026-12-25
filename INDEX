@@ -47,6 +47,7 @@ Filtering
 Filter Analysis
   filternorm
   filtord
+  firtype
   freqs
   freqspace
   freqs_plot
@@ -55,11 +56,14 @@ Filter Analysis
   impz
   impzlength
   isallpass
+  isfir
   ismaxphase
   isminphase
   isstable
+  phasedelay
   phasez
   stepz
+  zerophase
   zplane
 Filter Conversion
   cell2sos
