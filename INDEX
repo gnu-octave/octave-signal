@@ -23,16 +23,20 @@ Signals
   unshiftdata
   vco
 Signal Measurement
+  bandpower
+  envelope
   findpeaks
   peak2peak
   peak2rms
 # rms is moved to core octave as of v11
   rms = rms has moved to the octave core from v11.0.0 onwards
   rssq
+  snr
 Correlation and Convolution
   cconv
   convmtx
   corrmtx
+  dtw
   wconv
   xcorr
   xcorr2
@@ -114,6 +118,7 @@ FIR Filter Design
   cl2bp
   fir1
   fir2
+  fircls
   firls
   firpm
   firpmord
@@ -137,6 +142,7 @@ Transforms
   dwt
   fht
   fwht
+  goertzel
   hilbert
   idct
   idct2
