@@ -29,7 +29,13 @@
 ##
 ## The frequency response satisfies @code{H(w) = hr(w) * exp (j * phi(w))},
 ## where @var{hr} is real-valued and @var{phi} is the continuous phase response
-## without @pi{} jumps at sign reversals.
+## @iftex
+## without @math{\pi} jumps at sign reversals.
+## @math{\pi}
+## @end iftex
+## @ifnottex
+## without π jumps at sign reversals.
+## @end ifnottex
 ##
 ## If @var{a} is omitted, the denominator is assumed to be 1.  If @var{n} is
 ## omitted, a value of 512 is assumed.  If @var{fs} is supplied, @var{w} is
