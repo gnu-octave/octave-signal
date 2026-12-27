@@ -161,9 +161,13 @@ Power Spectrum Analysis
   db2pow
   mscohere
   pburg
+  pcov
+  pmcov
+  pmtm
   pow2db
   pwelch
   pyulear
+  spectrogram
   tfe
   tfestimate
   __power
@@ -174,6 +178,7 @@ Window Functions
   bohmanwin
   boxcar
   chebwin
+  dpss
   enbw
   expwin
   flattopwin
