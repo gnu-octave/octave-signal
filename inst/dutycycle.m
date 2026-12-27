@@ -195,3 +195,10 @@ endfunction
 %! x = double (mod (t, 0.2) < 0.05);
 %! d = dutycycle (x, fs, "Polarity", "negative");
 %! assert (d, 0.75 * ones (size (d)), 0.02);
+
+%!test
+%! ## Logical vector input works.
+%! t = 0:0.001:1;
+%! x = (mod (t, 0.2) < 0.05);
+%! d = dutycycle (x, t);
+%! assert (d, 0.25 * ones (size (d)), 0.02);

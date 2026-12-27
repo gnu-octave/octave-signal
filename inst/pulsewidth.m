@@ -197,3 +197,11 @@ endfunction
 %! x = double (mod (t, 0.2) < 0.05);
 %! w = pulsewidth (x, fs, "Polarity", "negative");
 %! assert (w, 0.15 * ones (size (w)), 0.002);
+
+%!test
+%! ## Logical input and MidPercentReferenceLevel option.
+%! t = 0:0.001:1;
+%! x = (mod (t, 0.2) < 0.05);
+%! [w, ~, ~, mid] = pulsewidth (x, t, "MidPercentReferenceLevel", 50, "StateLevels", [0, 1]);
+%! assert (w, 0.05 * ones (size (w)), 0.002);
+%! assert (mid, 0.5, 1e-12);
