@@ -125,10 +125,12 @@ IIR Filter Design
   sftrans
   yulewalk
 FIR Filter Design
+  cfirpm
   cl2bp
   fir1
   fir2
   fircls1
+  firgr
   fircls
   firls
   firpm
@@ -173,6 +175,7 @@ Power Spectrum Analysis
   db2pow
   mscohere
   pburg
+  peig
   pmusic
   pcov
   pmcov
@@ -180,6 +183,7 @@ Power Spectrum Analysis
   pow2db
   pwelch
   pyulear
+  rooteig
   rootmusic
   spectrogram
   tfe
@@ -263,6 +267,7 @@ Utility
   is2rc
   lar2rc
   marcumq
+  polyscale
   primitive
   rc2is
   rc2lar
