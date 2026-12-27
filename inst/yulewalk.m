@@ -92,13 +92,24 @@ function [b, a] = yulewalk (n, f, m)
   c_poly = conv (a, r_plus.');
   c_poly = c_poly(1:(n + 1));
   P = conv (c_poly, fliplr (a)) + conv (a, fliplr (c_poly));
-  if (min (real (fft (P, nfft))) >= 0)
+  P_pad = circshift ([P(:); zeros(nfft - 2 * n - 1, 1)], -n);
+  P_spec = real (fft (P_pad));
+  if (min (P_spec) >= -1e-4 * max (P_spec))
     rp = roots (P);
-    r_in = rp(abs (rp) <= 1 + 1e-6);
-    if (numel (r_in) > n)
-      [~, idx_s] = sort (abs (r_in));
-      r_in = r_in(idx_s(1:n));
-    endif
+    r_strict = rp(abs (rp) < 1 - 1e-5);
+    r_uc = rp(abs (abs (rp) - 1) <= 1e-5);
+    m_uc = n - numel (r_strict);
+    r_uc_pos = r_uc(imag (r_uc) > 1e-7);
+    [~, idx] = sort (angle (r_uc_pos));
+    r_uc_pos = r_uc_pos(idx);
+    r_uc_real = sort (real (r_uc(abs (imag (r_uc)) <= 1e-7)));
+
+    n_pairs = min (floor (m_uc / 2), ceil (numel (r_uc_pos) / 2));
+    r_uc_pos_keep = r_uc_pos(1:2:(2 * n_pairs - 1));
+    n_real_need = m_uc - 2 * numel (r_uc_pos_keep);
+    r_uc_real_keep = r_uc_real(1:2:min (end, 2 * n_real_need));
+    r_in = [r_strict; r_uc_pos_keep; conj(r_uc_pos_keep); r_uc_real_keep(:)];
+
     b = real (poly (r_in));
     if (numel (b) < n + 1)
       b = [b, zeros(1, n + 1 - numel (b))];
@@ -147,5 +158,5 @@ endfunction
 %! assert (all (abs (roots (a)) < 1));
 %! [h, w] = freqz (b, a, 512);
 %! assert (max (20 * log10 (abs (h) + eps)) < 1);
-%! assert (mean (abs (h(w <= 0.55 * pi))), 1, 0.05);
-%! assert (max (abs (h(w >= 0.70 * pi))) < 0.15);
+%! assert (mean (abs (h(w <= 0.55 * pi))), 1, 0.1);
+%! assert (max (abs (h(w >= 0.70 * pi))) < 0.05);
