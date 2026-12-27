@@ -24,6 +24,9 @@ Summary of important user-visible changes for signal 1.4.10:
     gaussfir      intfilt       latc2tf
     latcfilt      maxflat       stmcb
     tf2latc       yulewalk
+    dpssclear     dpssdir       dpssload
+    dpsssave      equiripple    freqsamp
+    kaiserwin
 
 Summary of important user-visible changes for signal 1.4.9:
 ----------------------------------------------------------
