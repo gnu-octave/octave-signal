@@ -217,7 +217,16 @@ Sample Rate Change
   upfirdn
   upsample
 Pulse Metrics
+  falltime
+  midcross
+  overshoot
+  pulseperiod
+  pulsesep
+  risetime
+  settlingtime
+  slewrate
   statelevels
+  undershoot
 Plotting
   strips
 Utility
