@@ -17,6 +17,10 @@ Summary of important user-visible changes for signal 1.4.10:
     pmtm          spectrogram
     dutycycle     icceps        pulsewidth
     seqperiod     sfdr
+    arcov         armcov        demod
+    fircls1       modulate      pmusic
+    poly2ac       rc2ac         rootmusic
+    schurrc
 
 Summary of important user-visible changes for signal 1.4.9:
 ----------------------------------------------------------
