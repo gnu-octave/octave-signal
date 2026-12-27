@@ -201,3 +201,9 @@ endfunction
 %! [s, slev, sinst] = settlingtime (x, fs, "StateLevels", [0, 1]);
 %! assert (abs (slev - 1) <= 0.02);
 %! assert (s > 0.14 && s < 0.18);
+
+%!test
+%! ## Logical input and MidPercentReferenceLevel.
+%! x = [false(20, 1); true(20, 1)];
+%! s = settlingtime (x, "MidPercentReferenceLevel", 50, "StateLevels", [0, 1]);
+%! assert (s >= 0 && s < 2);

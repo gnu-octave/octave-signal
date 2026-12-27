@@ -133,6 +133,9 @@ function [os, oslev, osinst] = overshoot (x, varargin)
   oslev_val = zeros (numel (all_t), 1);
   osinst_val = zeros (numel (all_t), 1);
 
+  lo_ref = levels(1) + (pct_refs(1) / 100) * span;
+  hi_ref = levels(1) + (pct_refs(3) / 100) * span;
+
   for k = 1:numel (all_t)
     if (any (strcmp (region, {"preshoot", "pretransition"})))
       if (k > 1)
@@ -143,9 +146,17 @@ function [os, oslev, osinst] = overshoot (x, varargin)
       t_end = all_t(k);
       reg = find (t >= t_start & t <= t_end);
       if (is_up(k))
+        last_lo = find (t <= t_end & t >= t_start & x <= lo_ref, 1, "last");
+        if (! isempty (last_lo))
+          reg = find (t >= t_start & t <= t(last_lo));
+        endif
         [pk, rel] = max (x(reg));
         os_val(k) = max (0, 100 * (pk - levels(1)) / span);
       else
+        last_hi = find (t <= t_end & t >= t_start & x >= hi_ref, 1, "last");
+        if (! isempty (last_hi))
+          reg = find (t >= t_start & t <= t(last_hi));
+        endif
         [pk, rel] = min (x(reg));
         os_val(k) = max (0, 100 * (levels(2) - pk) / span);
       endif
@@ -158,9 +169,17 @@ function [os, oslev, osinst] = overshoot (x, varargin)
       endif
       reg = find (t >= t_start & t <= t_end);
       if (is_up(k))
+        first_hi = find (t >= t_start & t <= t_end & x >= hi_ref, 1, "first");
+        if (! isempty (first_hi))
+          reg = find (t >= t(first_hi) & t <= t_end);
+        endif
         [pk, rel] = max (x(reg));
         os_val(k) = max (0, 100 * (pk - levels(2)) / span);
       else
+        first_lo = find (t >= t_start & t <= t_end & x <= lo_ref, 1, "first");
+        if (! isempty (first_lo))
+          reg = find (t >= t(first_lo) & t <= t_end);
+        endif
         [pk, rel] = min (x(reg));
         os_val(k) = max (0, 100 * (levels(1) - pk) / span);
       endif
@@ -203,3 +222,10 @@ endfunction
 %! [os, lev] = overshoot (x, "StateLevels", [0, 1]);
 %! assert (os, 25, 1e-12);
 %! assert (lev, 1.25, 1e-12);
+
+%!test
+%! ## Preshoot region and logical input.
+%! x = [zeros(10, 1); linspace(0, 0.2, 10)'; linspace(0.2, 0, 10)'; linspace(0, 1, 10)'; ones(20, 1)];
+%! os_pre = overshoot (x, "Region", "preshoot", "StateLevels", [0, 1]);
+%! assert (os_pre, 20, 1e-12);
+%! assert (overshoot (x > 0.5, "StateLevels", [0, 1]), 0, 1e-12);

@@ -132,6 +132,9 @@ function [us, uslev, usinst] = undershoot (x, varargin)
   uslev_val = zeros (numel (all_t), 1);
   usinst_val = zeros (numel (all_t), 1);
 
+  lo_ref = levels(1) + (pct_refs(1) / 100) * span;
+  hi_ref = levels(1) + (pct_refs(3) / 100) * span;
+
   for k = 1:numel (all_t)
     if (any (strcmp (region, {"postshoot", "posttransition"})))
       t_start = all_t(k);
@@ -142,9 +145,17 @@ function [us, uslev, usinst] = undershoot (x, varargin)
       endif
       reg = find (t >= t_start & t <= t_end);
       if (is_up(k))
+        first_hi = find (t >= t_start & t <= t_end & x >= hi_ref, 1, "first");
+        if (! isempty (first_hi))
+          reg = find (t >= t(first_hi) & t <= t_end);
+        endif
         [pk, rel] = min (x(reg));
         us_val(k) = max (0, 100 * (levels(2) - pk) / span);
       else
+        first_lo = find (t >= t_start & t <= t_end & x <= lo_ref, 1, "first");
+        if (! isempty (first_lo))
+          reg = find (t >= t(first_lo) & t <= t_end);
+        endif
         [pk, rel] = max (x(reg));
         us_val(k) = max (0, 100 * (pk - levels(1)) / span);
       endif
@@ -200,3 +211,10 @@ endfunction
 %! [us, lev] = undershoot (x, "StateLevels", [0, 1]);
 %! assert (us, 15, 1e-12);
 %! assert (lev, -0.15, 1e-12);
+
+%!test
+%! ## Postshoot region and logical input.
+%! x = [zeros(10, 1); linspace(0, 1, 10)'; linspace(1, 0.85, 10)'; ones(20, 1)];
+%! us_post = undershoot (x, "Region", "postshoot", "StateLevels", [0, 1]);
+%! assert (us_post, 15, 1e-12);
+%! assert (undershoot (x > 0.5, "StateLevels", [0, 1]), 0, 1e-12);

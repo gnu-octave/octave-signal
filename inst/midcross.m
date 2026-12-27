@@ -151,3 +151,10 @@ endfunction
 %! assert (numel (c), 9);
 %! assert (c(1), 0.05, 0.002);
 %! assert (c(2), 0.20, 0.002);
+
+%!test
+%! ## Logical input and MidPercentReferenceLevel = 25.
+%! x = [false(10, 1); true(10, 1); false(10, 1)];
+%! [c, mid] = midcross (x, "MidPercentReferenceLevel", 25, "StateLevels", [0, 1]);
+%! assert (mid, 0.25, 1e-12);
+%! assert (numel (c), 2);
