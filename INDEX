@@ -31,6 +31,7 @@ Signal Measurement
 # rms is moved to core octave as of v11
   rms = rms has moved to the octave core from v11.0.0 onwards
   rssq
+  sfdr
   snr
 Correlation and Convolution
   cconv
@@ -146,6 +147,7 @@ Transforms
   fwht
   goertzel
   hilbert
+  icceps
   idct
   idct2
   idst
@@ -217,6 +219,8 @@ Sample Rate Change
   upfirdn
   upsample
 Pulse Metrics
+  dutycycle
+  pulsewidth
   statelevels
 Plotting
   strips
@@ -232,6 +236,7 @@ Utility
   rc2lar
   sampled2continuous
   schtrig
+  seqperiod
   upsamplefill
   wkeep
   wrev
