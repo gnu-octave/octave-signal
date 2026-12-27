@@ -48,6 +48,12 @@ function [b, a] = yulewalk (n, f, m)
     error ("yulewalk: M must be a non-negative real vector matching F");
   endif
 
+  if (all (m == 0))
+    b = zeros (1, n + 1);
+    a = [1, zeros(1, n)];
+    return;
+  endif
+
   ## Evaluate desired power spectrum |D(w)|^2 on dense uniform grid.
   nfft = 512;
   w_half = linspace (0, 1, nfft / 2 + 1)';
@@ -61,11 +67,12 @@ function [b, a] = yulewalk (n, f, m)
   f_u(end) = 1;
 
   mag_half = interp1 (f_u, m(:), w_half, "linear");
-  psd_full = [mag_half .^ 2; flipud(mag_half(2:(end - 1)) .^ 2)];
+  mag_full = [mag_half; flipud(mag_half(2:(end - 1)))];
+  psd_full = mag_full .^ 2;
   r = real (ifft (psd_full));
 
   ## Solve overdetermined modified Yule-Walker equations for denominator a.
-  K = min (3 * n, floor (nfft / 4));
+  K = min (2 * n, floor (nfft / 4));
   if (n == 1)
     a = [1, -r(3) / r(2)];
   else
@@ -78,20 +85,36 @@ function [b, a] = yulewalk (n, f, m)
   endif
   a = polystab (a);
 
-  ## Spectral factorization of numerator autocorrelation r_b = ifft(|D|^2 |A|^2).
-  A_fft = fft (a, nfft);
-  B2_spec = psd_full .* (abs (A_fft(:)) .^ 2);
-  rb = real (ifft (B2_spec));
-  rb_n = rb(1:(n + 1)).';
-  P = [fliplr(conj (rb_n(2:end))), rb_n(1), rb_n(2:end)];
-  rp = roots (P);
-  r_in = rp(abs (rp) <= 1 + 1e-6);
-  if (numel (r_in) > n)
-    [~, idx_s] = sort (abs (r_in));
-    r_in = r_in(idx_s(1:n));
+  ## Friedlander-Porat numerator estimation:
+  ## S(z) = R^+(z) + R^+(1/z), C(z) = [A(z) R^+(z)]_{0..n}
+  ## B(z) B(1/z) = C(z) A(1/z) + A(z) C(1/z)
+  r_plus = [0.5 * r(1); r(2:(n + 1))];
+  c_poly = conv (a, r_plus.');
+  c_poly = c_poly(1:(n + 1));
+  P = conv (c_poly, fliplr (a)) + conv (a, fliplr (c_poly));
+  if (min (real (fft (P, nfft))) >= 0)
+    rp = roots (P);
+    r_in = rp(abs (rp) <= 1 + 1e-6);
+    if (numel (r_in) > n)
+      [~, idx_s] = sort (abs (r_in));
+      r_in = r_in(idx_s(1:n));
+    endif
+    b = real (poly (r_in));
+    if (numel (b) < n + 1)
+      b = [b, zeros(1, n + 1 - numel (b))];
+    endif
+    b = b * sqrt (max (0, P(n + 1)) / sum (b .^ 2));
+  else
+    ## Fall back to Steiglitz-McBride on the minimum-phase impulse response
+    ## when P(e^{jw}) dips negative.
+    log_mag = log (max (mag_full, 1e-6));
+    cm = real (ifft (log_mag));
+    cm_min = [cm(1); 2 * cm(2:(nfft / 2)); cm(nfft / 2 + 1); ...
+              zeros(nfft / 2 - 1, 1)];
+    h_des = real (ifft (exp (fft (cm_min))))(1:(nfft / 2));
+    [b, a] = stmcb (h_des, n, n, 20);
+    a = polystab (a);
   endif
-  b = real (poly (r_in));
-  b = b * sqrt (max (0, rb_n(1)) / sum (b .^ 2));
 
 endfunction
 
@@ -115,3 +138,14 @@ endfunction
 %! [h, w] = freqz (b, a, 256);
 %! assert (mean (abs (h(w <= 0.25 * pi))), 1, 0.1);
 %! assert (max (abs (h(w >= 0.45 * pi))) < 0.15);
+
+%!test
+%! ## Sharp cutoff lowpass (no resonant spike at cutoff).
+%! [b, a] = yulewalk (8, [0 0.6 0.6 1], [1 1 0 0]);
+%! assert (length (b), 9);
+%! assert (length (a), 9);
+%! assert (all (abs (roots (a)) < 1));
+%! [h, w] = freqz (b, a, 512);
+%! assert (max (20 * log10 (abs (h) + eps)) < 1);
+%! assert (mean (abs (h(w <= 0.55 * pi))), 1, 0.05);
+%! assert (max (abs (h(w >= 0.70 * pi))) < 0.15);
