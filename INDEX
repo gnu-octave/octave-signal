@@ -45,6 +45,7 @@ Correlation and Convolution
 Filtering
   filtfilt
   filtic
+  latcfilt
   medfilt1
   movingrms
   sgolayfilt
@@ -73,6 +74,7 @@ Filter Analysis
 Filter Conversion
   cell2sos
   eqtflength
+  latc2tf
   polystab
   residued
   residuez
@@ -85,6 +87,7 @@ Filter Conversion
   ss2zp
   tf2sos
   tf2ss
+  tf2latc
   tf2zp
   tf2zpk
   zp2sos
@@ -114,9 +117,11 @@ IIR Filter Design
   lp2bs
   lp2hp
   lp2lp
+  maxflat
   ncauer
   pei_tseng_notch
   sftrans
+  yulewalk
 FIR Filter Design
   cl2bp
   fir1
@@ -126,6 +131,8 @@ FIR Filter Design
   firpm
   firpmord
   gaussdesign
+  gaussfir
+  intfilt
   kaiserord
   qp_kaiser
   rcosdesign
@@ -209,6 +216,7 @@ System Identification
   invfreqz
   levinson
   lpc
+  stmcb
   lsf2poly
   poly2lsf
   poly2rc
