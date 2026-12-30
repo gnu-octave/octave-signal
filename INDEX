@@ -126,6 +126,7 @@ IIR Filter Design
   yulewalk
 FIR Filter Design
   cl2bp
+  equiripple
   fir1
   fir2
   fircls1
@@ -133,10 +134,12 @@ FIR Filter Design
   firls
   firpm
   firpmord
+  freqsamp
   gaussdesign
   gaussfir
   intfilt
   kaiserord
+  kaiserwin
   qp_kaiser
   rcosdesign
   remez
@@ -192,6 +195,10 @@ Window Functions
   bohmanwin
   boxcar
   chebwin
+  dpssclear
+  dpssdir
+  dpssload
+  dpsssave
   dpss
   enbw
   expwin
